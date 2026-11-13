@@ -23,6 +23,6 @@ public class EtatStart implements Etat {
     }
 
     public void step(){
-        viewCommand.setEtat(new EtatStep(viewCommand));
+        viewCommand.setEtat(new EtatPause(viewCommand));
     }
 }
