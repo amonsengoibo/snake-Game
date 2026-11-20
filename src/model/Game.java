@@ -21,6 +21,7 @@ public abstract class Game implements Runnable, Observable{
     }
 
     public void launch(){
+        if(thread != null && thread.isAlive()) return ;
         isRunning = true;
         thread = new Thread(this);
         thread.setDaemon(true);
@@ -34,7 +35,8 @@ public abstract class Game implements Runnable, Observable{
         par les classes concrètes qui héritent de Game.
      */
     public void init(){
-        System.out.println("Initialisation du jeu");
+        
+        System.out.println("Iinitialisation du jeu");
         currentTurn = 0;
         isRunning = true;
         initializeGame();
@@ -56,19 +58,16 @@ public abstract class Game implements Runnable, Observable{
         jeu.
     */
     public void step(){
-        
-        
-        //if(!isGameOver()) 
-        if(maxTurnExceeds() || isGameOver()){
-            currentTurn++;
-            takeTurn();
-        }  
-        else{
+
+        if (maxTurnExceeds() || isGameOver()) {
             isRunning = false;
             gameOver();
+            return ;
         }
-        notifyObservers();
-            
+        
+        takeTurn();
+        currentTurn++;
+        notifyObservers();   
     }
     /*
         Méthode qui met en pause le jeu en mettant le flag booléen isRunning à false.
@@ -92,7 +91,7 @@ public abstract class Game implements Runnable, Observable{
             try {
                 Thread.sleep(speed);
             }catch(InterruptedException i){
-
+                System.out.println("Un problème avec Thread Sleep");
             }
             notifyObservers();
         }

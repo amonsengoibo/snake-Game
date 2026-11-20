@@ -7,6 +7,7 @@ import utils.FeaturesItem;
 
 public class SnakeGame extends Game{
     
+    
     private InputMap inputMap;
     private ArrayList<FeaturesSnake> featuresSnakes;
     private ArrayList<FeaturesItem> featuresItems;
@@ -22,12 +23,15 @@ public class SnakeGame extends Game{
     public void  initializeGame(){
         this.featuresItems = inputMap.getStart_items() ;
         this.featuresSnakes = inputMap.getStart_snakes();
+        
+        
+
 
         notifyObservers();
     }
     
     public void takeTurn(){
-
+        System.out.println("Tour : "+ currentTurn);
     }
 
     // vérifie si le nombre maximum de tours est atteint
