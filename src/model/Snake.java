@@ -1,14 +1,14 @@
 package model;
 
-import java.util.Random;
+//import java.util.Random;
 import utils.AgentAction;
-import utils.ItemType;
+//import utils.ItemType;
 import utils.Position;
 
-public class Snake {
+public abstract class Snake {
 
-    private Position pos;
-    private int taille;
+    protected  Position pos;
+    protected int taille;
     private boolean isInvincible;
     private boolean isSick;
 

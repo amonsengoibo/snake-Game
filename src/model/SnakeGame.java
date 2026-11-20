@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import utils.FeaturesSnake;
 import utils.FeaturesItem;
+import utils.Position;
 
 public class SnakeGame extends Game{
     
@@ -11,22 +12,32 @@ public class SnakeGame extends Game{
     private InputMap inputMap;
     private ArrayList<FeaturesSnake> featuresSnakes;
     private ArrayList<FeaturesItem> featuresItems;
+    private ArrayList<Snake> snakes;
 
     public SnakeGame(int maxTurn, String layoutFileName){
+        
         super(maxTurn);
-
+        snakes = new ArrayList<>();
         this.inputMap = new InputMap(layoutFileName);
         
 
     }
 
+    public void addSnake(String typeSnake, Position pos_init){
+        SnakeFactory snakeFactory = FactoryProvider.getFactory(typeSnake);
+        this.snakes.add(snakeFactory.createSnake(pos_init));
+    }
+
     public void  initializeGame(){
+        
         this.featuresItems = inputMap.getStart_items() ;
         this.featuresSnakes = inputMap.getStart_snakes();
         
+        for(FeaturesSnake features : this.featuresSnakes  ){
+            Position pos_init = features.getPositions().get(0);
+            addSnake("Random", pos_init);
+        }
         
-
-
         notifyObservers();
     }
     
