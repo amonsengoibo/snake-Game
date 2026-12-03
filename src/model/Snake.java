@@ -15,14 +15,20 @@ public abstract class Snake {
 
     private BehaviourSnake strategySnake;
 
-    
+    private int taille;
 
-    Snake(FeaturesSnake featuresSnake){
+    private int largeurGrille;
+    private int hauteurGrille;
+    // ## Trouver un moyen de Snake de connaitre largeur et la hauteur sans être des attributs de Snake
+    Snake(FeaturesSnake featuresSnake, int l, int h){
         
+        this.largeurGrille = l; 
+
+        this.hauteurGrille = h;
         
         this.featuresSnake  = featuresSnake;
 
-        
+        this.taille = featuresSnake.getPositions().size();
         
         
     }
@@ -158,8 +164,8 @@ public abstract class Snake {
         System.out.println("Le serpent "+ color + " Tourne à gauche");
         ArrayList<Position> positions = featuresSnake.getPositions();
         for (Position pos : positions){
-            int x = pos.getX();
-            pos.setX(x-1);
+            int x = pos.getX(); 
+            pos.setX(Math.floorMod(x-1, largeurGrille));
         }
         featuresSnake.setPositions(positions);
 
@@ -173,7 +179,7 @@ public abstract class Snake {
         ArrayList<Position> positions = featuresSnake.getPositions();
         for (Position pos : positions){
             int x = pos.getX();
-            pos.setX(x+1);
+            pos.setX(Math.floorMod(x+1, largeurGrille));
         }
         featuresSnake.setPositions(positions);
         
@@ -185,7 +191,7 @@ public abstract class Snake {
         ArrayList<Position> positions = featuresSnake.getPositions();
         for (Position pos : positions){
             int y = pos.getY();
-            pos.setY(y+1);
+            pos.setY(Math.floorMod(y-1, hauteurGrille));
         }
         featuresSnake.setPositions(positions);
     }
@@ -196,7 +202,7 @@ public abstract class Snake {
         ArrayList<Position> positions = featuresSnake.getPositions();
         for (Position pos : positions){
             int y = pos.getY();
-            pos.setY(y+1);
+            pos.setY(Math.floorMod(y+1, hauteurGrille));
         }
         featuresSnake.setPositions(positions);
     }

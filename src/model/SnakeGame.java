@@ -25,7 +25,7 @@ public class SnakeGame extends Game{
 
     public void addSnake(String typeSnake, FeaturesSnake featuresSnake){
         SnakeFactory snakeFactory = FactoryProvider.getFactory(typeSnake);
-        this.snakes.add(snakeFactory.createSnake(featuresSnake));
+        this.snakes.add(snakeFactory.createSnake(featuresSnake, getSizeX(), getSizeY()));
     }
 
     public void  initializeGame(){

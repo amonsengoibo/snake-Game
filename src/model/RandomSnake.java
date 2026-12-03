@@ -5,8 +5,8 @@ import utils.Position;
 
 public class RandomSnake extends Snake { 
     
-    public RandomSnake(FeaturesSnake featuresSnake){
-        super(featuresSnake);
+    public RandomSnake(FeaturesSnake featuresSnake, int l, int h){
+        super(featuresSnake, l, h);
     }
     
 }
