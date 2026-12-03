@@ -29,6 +29,7 @@ public class ControllerSnakeGame extends AbstractController{
             snakeGame.getSizeY()
         );
         game.init();
+        
     }
     
 }

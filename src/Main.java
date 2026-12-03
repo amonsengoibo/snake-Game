@@ -9,7 +9,7 @@ public class Main {
         
         /* Snake Game */
         ControllerSnakeGame controller = new ControllerSnakeGame(
-            "../layouts/smallNoWall.lay"
+            "../layouts/arenaNoWall.lay"
         );
         
     }

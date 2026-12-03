@@ -1,11 +1,24 @@
 package model;
 
-import utils.Position;
-
+//import utils.Position;
+import utils.FeaturesSnake;
 public class RandomSnakeFactory implements SnakeFactory {
-    Position pos;
-    public Snake createSnake(Position pos_init){
+    
+    
+    public Snake createSnake(FeaturesSnake featuresSnake){
+
         System.out.println("Création de Snake Random");
-        return new RandomSnake(pos_init);
+        
+        RandomSnake randSnake = new RandomSnake(featuresSnake);
+        
+        BehaviourSnake behaviour = new BehaviourRandomSnake(randSnake);
+        
+        randSnake.setBehaviour(behaviour);
+        
+
+        return randSnake;
+        
     }
+
 }
+ 

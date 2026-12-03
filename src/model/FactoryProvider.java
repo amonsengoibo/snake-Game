@@ -1,5 +1,7 @@
 package model;
 
+
+
 public abstract class FactoryProvider {
     public static SnakeFactory getFactory(String typeSnake){
         SnakeFactory snakeFactory = null;
@@ -9,7 +11,7 @@ public abstract class FactoryProvider {
                 break;
 
             default:
-                break;
+                throw new UnsupportedOperationException("type de snake non autorisés");
         }
         return snakeFactory;
     }

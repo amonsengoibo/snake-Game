@@ -23,9 +23,9 @@ public class SnakeGame extends Game{
 
     }
 
-    public void addSnake(String typeSnake, Position pos_init){
+    public void addSnake(String typeSnake, FeaturesSnake featuresSnake){
         SnakeFactory snakeFactory = FactoryProvider.getFactory(typeSnake);
-        this.snakes.add(snakeFactory.createSnake(pos_init));
+        this.snakes.add(snakeFactory.createSnake(featuresSnake));
     }
 
     public void  initializeGame(){
@@ -33,18 +33,30 @@ public class SnakeGame extends Game{
         this.featuresItems = inputMap.getStart_items() ;
         this.featuresSnakes = inputMap.getStart_snakes();
         
-        for(FeaturesSnake features : this.featuresSnakes  ){
-            Position pos_init = features.getPositions().get(0);
-            addSnake("Random", pos_init);
-        }
         
+        for(FeaturesSnake features : this.featuresSnakes ){
+            
+            addSnake("random", features);
+        }
+        System.out.println("Snake instanciées");
+        for(Snake snake: snakes){
+            System.out.println(snake);
+        }
         notifyObservers();
     }
     
     public void takeTurn(){
         System.out.println("Tour : "+ currentTurn);
+        int i = 0;
+        for (Snake snake: snakes){
+            snake.moveAgent();
+            // # A corriger # featuresSnakes.get(i).setPosition(snake.gePosition());
+            i++;
+            
+        }
+        notifyObservers();
     }
-
+    
     // vérifie si le nombre maximum de tours est atteint
     public boolean isGameOver(){
         return false;
@@ -52,28 +64,35 @@ public class SnakeGame extends Game{
 
     //affichage d'un message de fin de jeu 
     public void gameOver(){
+        
+        System.out.println("Game over");
 
     }
     public int getSizeX(){
         return inputMap.getSizeX();
     }
+
     public int getSizeY(){
         return inputMap.getSizeY();
     }
+
     public boolean[][] get_walls(){
         return inputMap.get_walls();
     }
+
     public ArrayList<FeaturesSnake> getStart_snakes(){
         return inputMap.getStart_snakes();
     }
+
     public ArrayList<FeaturesItem> getStart_items(){
         return inputMap.getStart_items();
     }
+
     public ArrayList<FeaturesSnake> getFeatures_snakes(){
         return featuresSnakes;
     }
+
     public ArrayList<FeaturesItem> getFeatures_items(){
         return featuresItems;
     }
-    
 }
