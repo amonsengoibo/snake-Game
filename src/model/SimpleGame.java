@@ -10,7 +10,9 @@ public class SimpleGame extends Game {
     public boolean isGameOver(){
         return maxTurnExceeds();
     }
-
+    public void reinitialize(){
+        System.out.println("Réinitialisation de SimpleGame");
+    }
     public void  initializeGame(){
         System.out.println("initialisation de SimpleGame");
     }

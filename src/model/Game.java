@@ -117,6 +117,9 @@ public abstract class Game implements Runnable, Observable{
         }
     }
 
+    public void reinitialize(){
+        init();
+    }
     
     public abstract void  initializeGame();
     

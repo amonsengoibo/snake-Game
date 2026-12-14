@@ -5,8 +5,6 @@ import java.util.ArrayList;
 
 public class FeaturesSnake {
 
-
-
 	ArrayList<Position> positions;
 	
 	private AgentAction lastAction;
@@ -14,16 +12,15 @@ public class FeaturesSnake {
 	ColorSnake colorSnake;
 	
 	boolean isInvincible;
+	
 	boolean isSick;
 	
 	public FeaturesSnake(ArrayList<Position> positions, AgentAction lastAction, ColorSnake colorSnake, boolean isInvincible, boolean isSick) {
 		
 		this.positions = positions;
 		this.colorSnake = colorSnake;
-		this.lastAction = lastAction;
-		
+		this.lastAction = lastAction;		
 		this.isInvincible = isInvincible;
-		
 		this.isSick = isSick;
 		
 	}
@@ -36,9 +33,6 @@ public class FeaturesSnake {
 	public void setPositions(ArrayList<Position> positions) {
 		this.positions = positions;
 	}
-
-
-
 
 	public ColorSnake getColorSnake() {
 		return colorSnake;

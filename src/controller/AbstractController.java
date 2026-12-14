@@ -14,7 +14,7 @@ public abstract class AbstractController {
     // arrêt et réinitialisation
     public void restart(){
         game.pause();    
-        game.init();
+        game.reinitialize();
     }
 
     // passage manuel d’une étape

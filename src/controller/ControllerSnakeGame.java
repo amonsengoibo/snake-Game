@@ -1,7 +1,5 @@
 package controller;
 
-import java.util.ArrayList;
-
 import model.SnakeGame;
 
 import view.PanelSnakeGame;
@@ -31,5 +29,4 @@ public class ControllerSnakeGame extends AbstractController{
         game.init();
         
     }
-    
 }

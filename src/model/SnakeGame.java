@@ -33,8 +33,15 @@ public class SnakeGame extends Game{
         this.snakes.add(snakeFactory.createSnake(position));
     }
 
+    @Override
+    public void reinitialize(){
+        this.inputMap = new InputMap(this.inputMap.getFilename());
+        super.reinitialize();
+    }
+
     public void  initializeGame(){
         
+        this.snakes.clear();
         Snake.setDimensionGrille(this.inputMap.getSizeX(), this.inputMap.getSizeY());
         this.featuresItems = inputMap.getStart_items() ;
         this.featuresSnakes = inputMap.getStart_snakes();
