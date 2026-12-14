@@ -25,11 +25,17 @@ public class SnakeGame extends Game{
 
     public void addSnake(String typeSnake, FeaturesSnake featuresSnake){
         SnakeFactory snakeFactory = FactoryProvider.getFactory(typeSnake);
-        this.snakes.add(snakeFactory.createSnake(featuresSnake, getSizeX(), getSizeY()));
+        this.snakes.add(snakeFactory.createSnake(featuresSnake));
+    }
+
+    public void addSnake(String typeSnake, Position position){
+        SnakeFactory snakeFactory = FactoryProvider.getFactory(typeSnake);
+        this.snakes.add(snakeFactory.createSnake(position));
     }
 
     public void  initializeGame(){
         
+        Snake.setDimensionGrille(this.inputMap.getSizeX(), this.inputMap.getSizeY());
         this.featuresItems = inputMap.getStart_items() ;
         this.featuresSnakes = inputMap.getStart_snakes();
         
@@ -47,12 +53,11 @@ public class SnakeGame extends Game{
     
     public void takeTurn(){
         System.out.println("Tour : "+ currentTurn);
-        int i = 0;
+        int i = 0; 
         for (Snake snake: snakes){
             snake.moveAgent();
-            // # A corriger # featuresSnakes.get(i).setPosition(snake.gePosition());
-            i++;
-            
+            featuresSnakes.get(i).setPositions(snake.getPositions());
+            i++;    
         }
         notifyObservers();
     }

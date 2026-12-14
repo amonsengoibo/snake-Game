@@ -5,10 +5,7 @@ public class FeaturesItem {
 	
 	private int x;
 	private int y;
-	private ItemType itemType;
-	
-
-
+	private ItemType itemType;	
 
 
 	public FeaturesItem(int x, int y, ItemType itemType) {
