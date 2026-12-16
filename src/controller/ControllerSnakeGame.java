@@ -9,7 +9,11 @@ import view.ViewSnakeGame;
 public class ControllerSnakeGame extends AbstractController{
     
     public ControllerSnakeGame(String layoutFileName){
-        SnakeGame snakeGame = new SnakeGame(10, layoutFileName);
+        this(layoutFileName, "random");
+    }
+
+    public ControllerSnakeGame(String layoutFileName, String snakeType){
+        SnakeGame snakeGame = new SnakeGame(100, layoutFileName, snakeType);
         this.game = snakeGame;
         
         PanelSnakeGame panelSG = new PanelSnakeGame(

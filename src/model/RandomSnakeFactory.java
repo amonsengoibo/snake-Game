@@ -2,6 +2,7 @@ package model;
 
 import utils.Position;
 import utils.FeaturesSnake;
+
 public class RandomSnakeFactory implements SnakeFactory {
     
     public Snake createSnake(Position pos){

@@ -1,6 +1,7 @@
 package model;
 
-import java.util.Random;
+import java.util.ArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 import utils.AgentAction;
 
 
@@ -18,19 +19,29 @@ public class BehaviourRandomSnake implements BehaviourSnake {
     
 
     public void executeMove(){
-        Random rand = new Random();
-        AgentAction action = null;
+        AgentAction[] toutesLesActions = {
+            AgentAction.MOVE_UP,
+            AgentAction.MOVE_DOWN,
+            AgentAction.MOVE_RIGHT,
+            AgentAction.MOVE_LEFT
+        };
 
-        int entier = rand.nextInt(4);
-        action = IntToAgentAction(entier);
-        while(!randSnake.isLegalMove(action)){
-            
-            entier = rand.nextInt(4);
-            action = IntToAgentAction(entier);
+        // Ne tire au sort que parmi les directions autorisées.
+        ArrayList<AgentAction> actionsLegales = new ArrayList<>();
+        for (AgentAction action : toutesLesActions) {
+            if (randSnake.isLegalMove(action)) {
+                actionsLegales.add(action);
+            }
         }
-        randSnake.move(action);
-        
-        
+
+        // Cas défensif : aucun mouvement n'est effectué si aucune action n'est disponible.
+        if (actionsLegales.isEmpty()) {
+            return;
+        }
+
+        // Choisit une action autorisée puis délègue le mouvement à Snake.
+        int index = ThreadLocalRandom.current().nextInt(actionsLegales.size());
+        randSnake.move(actionsLegales.get(index));
     }
     public AgentAction IntToAgentAction(int entier){
         AgentAction action = null;

@@ -8,7 +8,7 @@ public abstract class Game implements Runnable, Observable{
     private Thread thread;
     protected int currentTurn; // qui permettra de compter le nombre de tours courant du jeu.
     private int maxTurn; // dont la valeur est prédéfinie au moment de la création du jeu via le constructeur de Game.
-    private boolean isRunning; // qui permet de savoir si le jeu a été mis en pause ou pas.
+    private volatile boolean isRunning; // qui permet de savoir si le jeu a été mis en pause ou pas.
     private long speed;
     private List<Observer> observers = new ArrayList<>();
 
@@ -44,7 +44,9 @@ public abstract class Game implements Runnable, Observable{
     }
 
     public boolean maxTurnExceeds(){
-        return currentTurn > maxTurn;
+        // currentTurn compte les tours déjà joués : à maxTurn, il ne faut
+        // pas lancer un tour supplémentaire.
+        return currentTurn >= maxTurn;
     }
 
 
@@ -73,9 +75,29 @@ public abstract class Game implements Runnable, Observable{
         Méthode qui met en pause le jeu en mettant le flag booléen isRunning à false.
     */
     public void pause(){
+        Thread worker = thread;
+    
         isRunning = false;
         
+        if(worker == null ){
+            return;
+        }
+        worker.interrupt();
         System.out.println("Le jeu est mis en pause");
+
+        try { 
+            worker.join();
+        }catch(InterruptedException e){
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                "the error come from pause() in the class Game : impossible d'attendre l'arrêt du jeu", 
+                e
+            );
+            
+        }
+        if (thread == worker){
+            thread = null;
+        }
     }
 
     /*
@@ -92,6 +114,9 @@ public abstract class Game implements Runnable, Observable{
                 Thread.sleep(speed);
             }catch(InterruptedException i){
                 System.out.println("Un problème avec Thread Sleep");
+                if(!isRunning){
+                    break;
+                }
             }
             notifyObservers();
         }
