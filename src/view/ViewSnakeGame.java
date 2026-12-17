@@ -5,8 +5,8 @@ import java.awt.*;
 
 import javax.swing.*;
 import controller.ControllerSnakeGame;
-import model.Observable;
-import model.Observer;
+import model.observer.Observable;
+import model.observer.Observer;
 import model.SnakeGame;
 
 public class ViewSnakeGame implements Observer {

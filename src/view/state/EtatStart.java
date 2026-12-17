@@ -1,5 +1,6 @@
-package view;
+package view.state;
 
+import view.ViewCommand;
 
 public class EtatStart implements Etat {
     

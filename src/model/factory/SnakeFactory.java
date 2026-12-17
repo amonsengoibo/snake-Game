@@ -1,4 +1,6 @@
-package model;
+package model.factory;
+import model.Snake;
+import model.SnakeGame;
 import utils.FeaturesSnake;
 import utils.Position;
 public interface SnakeFactory {

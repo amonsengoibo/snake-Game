@@ -1,4 +1,4 @@
-package model;
+package model.strategy;
 
 public interface BehaviourSnake {
     public void executeMove();

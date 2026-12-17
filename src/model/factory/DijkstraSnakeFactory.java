@@ -1,5 +1,9 @@
-package model;
+package model.factory;
 
+import model.DijkstraSnake;
+import model.Snake;
+import model.SnakeGame;
+import model.strategy.BehaviourDijkstra;
 import utils.Position;
 import utils.FeaturesSnake;
 

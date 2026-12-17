@@ -1,4 +1,6 @@
-package view;
+package view.state;
+
+import view.ViewCommand;
 
 public class EtatPlay implements Etat {
     

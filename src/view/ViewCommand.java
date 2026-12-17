@@ -5,8 +5,13 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import controller.AbstractController;
-import model.Observable;
-import model.Observer;
+import model.observer.Observable;
+import model.observer.Observer;
+import view.state.Etat;
+import view.state.EtatPause;
+import view.state.EtatPlay;
+import view.state.EtatStart;
+import view.state.EtatStep;
 
 import java.awt.*;
 import java.util.LinkedHashMap;

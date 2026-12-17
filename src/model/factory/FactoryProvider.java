@@ -1,4 +1,4 @@
-package model;
+package model.factory;
 
 public abstract class FactoryProvider {
     public static SnakeFactory getFactory(String typeSnake){

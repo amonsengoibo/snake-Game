@@ -1,5 +1,8 @@
-package model;
+package model.factory;
 
+import model.SequenceSnake;
+import model.Snake;
+import model.strategy.BehaviourSequence;
 import utils.FeaturesSnake;
 import utils.Position;
 

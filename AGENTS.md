@@ -28,4 +28,4 @@
 - Si il y ambiguité me demander avant de prendre une initiative
 - Suivre scrupuleusement les patterns déjà implémentés
 - Ne pas s'écarter de ce que dit l'énoncé si une de mes demandes s'écarte de l'énoncé fais le moi savoir avant de répondre à la demande  
-- Consigner à chaque fin de tâches les choix, les bugs évitées avec ces choix, la liste des tâches effectuées
+- Consigner dans explication.md à chaque fin de tâches les choix, les bugs évitées avec ces choix, la liste des tâches effectuées.

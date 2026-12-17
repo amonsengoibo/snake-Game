@@ -1,4 +1,4 @@
-# Séance 3 — Snake : état d'avancement et choix
+# Snake : état d'avancement et choix
 
 Ce document reprend les consignes de la séance 3 du sujet PDF et décrit l'implémentation actuelle. La stratégie Dijkstra, d'abord reportée, a depuis été implémentée à la demande.
 
@@ -6,12 +6,16 @@ Ce document reprend les consignes de la séance 3 du sujet PDF et décrit l'impl
 
 Le modèle reste séparé de l'affichage et des commandes :
 
-- `SnakeGame` contient les serpents, les fiches d'affichage, les items et la logique d'un tour.
+- `SnakeGame` initialise le modèle et orchestre l'ordre des opérations d'un tour.
+- `ItemManager` traite la collecte, les effets et l'apparition des items.
+- `CollisionResolver` détermine les serpents éliminés ; `SnakeGame` applique ces résultats à ses listes de modèle et d'affichage.
 - `Snake` contient l'état d'un agent : positions ordonnées de la tête vers la queue, dernière direction, comportement et états.
 - `BehaviourSnake` représente l'interface Strategy. Chaque comportement décide comment le serpent choisit et exécute son action.
 - `SnakeFactory` et `FactoryProvider` sélectionnent les types concrets et leur associent leur comportement.
 - `ControllerSnakeGame` relie le modèle aux vues existantes `PanelSnakeGame`, `ViewSnakeGame` et `ViewCommand`.
 - `TestMouvementSnake`, dans le package `test`, lance ce contrôleur avec le type `sequence`.
+
+Les composants des patterns sont rangés dans des sous-paquets dédiés, sans y déplacer les classes clientes : `model.strategy` contient l'interface et les comportements, `model.factory` contient `SnakeFactory`, ses implémentations et `FactoryProvider`, `model.observer` contient `Observable` et `Observer`, et `view.state` contient les états de `ViewCommand`. `ViewCommand` reste dans `view`, tandis que les classes Snake créées par les factories restent dans `model`.
 
 Le type de serpent par défaut reste `random`. Le constructeur de `ControllerSnakeGame` accepte aussi un type explicite, par exemple `sequence`. Le contrôleur ne contient pas la logique de déplacement.
 
@@ -37,13 +41,13 @@ Les coordonnées de la tête utilisent `Math.floorMod`. Quand elle quitte un bor
 
 ### Items, effets et collisions
 
-Après le déplacement, `SnakeGame.takeTurn()` regarde l'item sur la case de la tête. Un serpent malade n'en consomme aucun, laissant l'item sur le plateau. Une pomme fait grandir le serpent via `Snake.eat()`. La balle jaune active la maladie, la balle violette active l'invincibilité, et la boîte mystère choisit l'un de ces deux effets au hasard. Chaque effet dure 20 tours. Après chaque item consommé, le modèle crée un item sur une case libre : 25 % de chance d'un item spécial, sinon une pomme. Les trois types spéciaux ont la même probabilité d'être choisis.
+Après le déplacement, `SnakeGame.takeTurn()` délègue à `ItemManager` le traitement des items sous les têtes. Un serpent malade n'en consomme aucun, laissant l'item sur le plateau. Une pomme fait grandir le serpent via `Snake.eat()`. La balle jaune active la maladie, la balle violette active l'invincibilité, et la boîte mystère choisit l'un de ces deux effets au hasard. Chaque effet dure 20 tours. Après chaque item consommé, `ItemManager` crée un item sur une case libre : 25 % de chance d'un item spécial, sinon une pomme. Les trois types spéciaux ont la même probabilité d'être choisis.
 
 Les états et durées sont portés par `Snake` et synchronisés dans `FeaturesSnake`, dont les booléens sont déjà utilisés par la vue pour afficher les effets. Le décompte diminue au début des tours ; un effet ramassé pendant un tour reste donc actif pour la résolution des collisions de ce tour et pour les tours suivants jusqu'à son expiration.
 
-Après les déplacements et la collecte des items, `SnakeGame` résout les collisions. Un serpent normal est éliminé s'il touche un mur ou son propre corps. Entre deux serpents non invincibles, le plus grand survit et élimine le plus petit ; deux serpents de même taille sont éliminés simultanément. Pour rendre l'immunité concrète et éviter deux serpents superposés, lorsqu'un serpent invincible entre en collision avec un serpent non invincible, l'invincible survit et l'autre est éliminé. Deux serpents invincibles survivent à leur collision. L'invincibilité protège des murs et des autres serpents, mais pas de l'auto-collision.
+Après les déplacements et la collecte des items, `CollisionResolver` détermine les éliminations. Un serpent normal est éliminé s'il touche un mur ou son propre corps. Entre deux serpents non invincibles, le plus grand survit et élimine le plus petit ; deux serpents de même taille sont éliminés simultanément. Pour rendre l'immunité concrète et éviter deux serpents superposés, lorsqu'un serpent invincible entre en collision avec un serpent non invincible, l'invincible survit et l'autre est éliminé. Deux serpents invincibles survivent à leur collision. L'invincibilité protège des murs et des autres serpents, mais pas de l'auto-collision.
 
-Les serpents éliminés sont retirés ensemble des listes de modèle et d'affichage, en ordre inverse pour conserver l'alignement des indices. La partie se termine quand la liste est vide. Les positions des têtes sont comparées par coordonnées, pas par identité d'objets `Position`.
+`CollisionResolver` renvoie un masque d'élimination aligné sur la liste des serpents. `SnakeGame` retire ensuite les serpents et leurs fiches d'affichage en ordre inverse pour conserver l'alignement des indices. La partie se termine quand la liste est vide. Les positions des têtes sont comparées par coordonnées, pas par identité d'objets `Position`.
 
 ## Type Sequence et démonstration MVC
 
@@ -121,6 +125,25 @@ java -cp ../bin test.TestMouvementSnake
 
 Les chemins d'images, d'icônes et de layout du projet sont relatifs au dossier `src`, d'où cette consigne sur le dossier courant.
 
+## Fonctionnalités déjà réalisées
+
+- Chargement d'un plateau depuis un fichier de layout, avec murs, positions de départ des serpents et items initiaux.
+- Interface Swing organisée selon MVC, commandes play/pause/step/restart et suivi des changements avec Observer.
+- Déplacements Random, Sequence et Dijkstra ; déplacement torique et suivi du corps ; interdiction du demi-tour pour un serpent avec un corps.
+- Croissance après consommation d'une pomme.
+- Items spéciaux : maladie et invincibilité pendant 20 tours, boîte mystère avec l'un de ces deux effets au hasard, et apparition d'un nouvel item après chaque item consommé (25 % spécial, 75 % pomme).
+- Élimination par mur, auto-collision et collision avec un autre serpent ; arbitrage par taille, égalité et invincibilité ; fin de partie quand tous les serpents sont éliminés.
+- Patterns Strategy, Factory, Observer et State, avec leurs composants rangés dans les sous-paquets dédiés.
+- Réinitialisation du jeu et limite maximale de tours.
+
+## Fonctionnalités restant à faire ou limites connues
+
+- Ajouter des tests automatisés pour les déplacements, les collisions, les effets de 20 tours, l'apparition aléatoire des items et la réinitialisation. `TestMouvementSnake` est une démonstration Swing, pas une suite de tests automatisés.
+- Améliorer Dijkstra pour planifier en tenant compte du corps du serpent et des autres serpents ; actuellement, ces collisions sont traitées après le déplacement.
+- Ajouter un serpent contrôlé directement par un joueur si le projet le demande ; les comportements disponibles sont actuellement des stratégies automatiques.
+- Ajouter le score, les niveaux ou d'autres modes uniquement si ces extensions sont retenues pour les séances suivantes.
+- Améliorer l'extensibilité des factories et des effets d'items : `FactoryProvider` et `ItemManager` utilisent encore des `switch` à mettre à jour lorsqu'on ajoute un type.
+
 ## Évolutions après la séance 3
 
 Les règles de collisions, éliminations, effets spéciaux et fin de partie des séances suivantes ont été ajoutées à la demande de l'utilisateur. Elles dépassent le périmètre initial de la séance 3, mais suivent les règles actualisées dans `README.md`.
@@ -158,8 +181,47 @@ Les attributions ci-dessous sont établies d'après l'historique de nos échange
 - [x] Correction de la limite maximale de tours pour ne pas exécuter un tour de trop.
 - [x] Implémentation de Dijkstra vers la pomme atteignable la plus proche, avec murs, plateau torique, contrainte de direction et premier mouvement du chemin.
 - [x] Création de ce document d'explication et de suivi.
+- [x] Déplacement des composants Strategy, Factory, Observer et State dans leurs sous-paquets dédiés, avec mise à jour des déclarations et imports.
+- [x] Extraction de la gestion des items dans `ItemManager` et de la détection des éliminations dans `CollisionResolver`, en gardant `SnakeGame` comme orchestrateur.
 
 ### Étapes ultérieures du sujet, hors séance 3
 
 - [x] À la demande de l'utilisateur : règles de collision avec murs, auto-collision et autres serpents ; effets de maladie et d'invincibilité ; boîte mystère ; apparition d'un nouvel item après collecte ; fin de partie si tous les serpents sont éliminés.
 - [ ] Selon les choix du projet en séance 5 : stratégies plus avancées, mode interactif, score, niveaux ou autres extensions.
+
+## Points faibles
+
+### 1. Non-respect des principes SOLID
+
+#### Points à améliorer
+Dans l’ensemble, **SOLID est partiellement respecté**, mais pas encore de façon cohérente partout. Le fait d’avoir des sous-paquets par pattern aide à s’y retrouver ; à lui seul, il ne garantit pas SOLID.
+
+| Principe | État actuel |
+|---|---|
+| **S — Responsabilité unique** | Les règles d'items et de collisions sont isolées dans `ItemManager` et `CollisionResolver`. `SnakeGame` orchestre toujours le tour et synchronise les fiches affichées. |
+| **O — Ouvert/fermé** | Le pattern Strategy permet d’ajouter des comportements, mais [FactoryProvider.java](/home/etud/Bureau/M1_INFO/design_pattern/projet/snake/src/model/factory/FactoryProvider.java) doit être modifié pour chaque nouveau type de serpent. `ItemManager` a aussi un `switch` pour les effets des items. |
+| **L — Substitution de Liskov** | Rien ne montre de violation évidente : les serpents concrets héritent de [Snake.java](/home/etud/Bureau/M1_INFO/design_pattern/projet/snake/src/model/Snake.java). C’est toutefois à vérifier si les sous-classes commencent à modifier les règles attendues par `Snake`. |
+| **I — Ségrégation des interfaces** | Plutôt bien respecté : [BehaviourSnake.java](/home/etud/Bureau/M1_INFO/design_pattern/projet/snake/src/model/strategy/BehaviourSnake.java) et les interfaces Observer ont des rôles ciblés. Petit bémol : `SnakeFactory` demande à chaque factory deux variantes de création, avec une version utilisant `Position` et une autre `FeaturesSnake`. |
+| **D — Inversion des dépendances** | Partiellement respecté : `Snake` utilise l’abstraction `BehaviourSnake`, et `Game` les interfaces Observer. `SnakeGame` dépend encore du `FactoryProvider` statique ; `ItemManager` dépend du `InputMap` concret. |
+
+L'extraction de `ItemManager` et `CollisionResolver` réduit déjà les responsabilités de `SnakeGame`. Les points suivants à traiter, si souhaité, sont l'extensibilité des factories et des effets, puis l'inversion des dépendances autour du `FactoryProvider`.
+
+#### Solutions
+
+1. **Responsabilité unique — extraction réalisée**
+`SnakeGame` reste le chef d'orchestre d'un tour : décrément des effets, déplacements, appel à `ItemManager`, appel à `CollisionResolver`, suppression des serpents éliminés et synchronisation des fiches affichées. Cette séparation évite que la classe du jeu porte aussi les détails des règles de placement d'items et de résolution des collisions.
+
+`CollisionResolver` renvoie un masque d'indices au lieu de modifier directement les collections du jeu. `SnakeGame` peut ainsi retirer à la fois le serpent et sa fiche d'affichage, en ordre inverse ; cela évite de décaler les indices et d'associer une fiche au mauvais serpent. `ItemManager` travaille sur les listes courantes du modèle, ce qui garde le rendu et l'état du jeu synchronisés.
+
+
+2. **Ouvert/fermé — amélioration restante**
+Remplacer à terme le `switch` de `FactoryProvider` par un registre de fabriques et celui de `ItemManager` par des handlers ou stratégies d'effet enregistrés. L'ajout d'un type pourrait alors se faire sans modifier les sélecteurs existants.
+
+3. **Substitution de Liskov — à surveiller**
+Les sous-classes actuelles n'ont pas de contrat spécialisé qui semble contredire `Snake`. Il faudra conserver les préconditions de déplacement, de croissance et d'états si un type concret redéfinit ces méthodes.
+
+4. **Ségrégation des interfaces — amélioration possible**
+`SnakeFactory` expose les créations à partir d'une `Position` et d'un `FeaturesSnake`. Si certains clients n'utilisent qu'une forme, ces méthodes pourraient être séparées ou remplacées par une seule entrée de création.
+
+5. **Inversion des dépendances — amélioration restante**
+Injecter une factory dans `SnakeGame` au lieu d'appeler directement le `FactoryProvider` statique. Si la logique de carte évolue, `ItemManager` pourrait aussi recevoir une abstraction de plateau plutôt que l'`InputMap` concret.

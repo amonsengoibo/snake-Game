@@ -1,5 +1,6 @@
-package model;
+package model.strategy;
 
+import model.SequenceSnake;
 import utils.AgentAction;
 
 /**

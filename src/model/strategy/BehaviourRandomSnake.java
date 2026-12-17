@@ -1,5 +1,6 @@
-package model;
+package model.strategy;
 
+import model.RandomSnake;
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import utils.AgentAction;

@@ -1,9 +1,11 @@
-package model;
+package model.strategy;
 
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.PriorityQueue;
 
+import model.DijkstraSnake;
+import model.SnakeGame;
 import utils.AgentAction;
 import utils.FeaturesItem;
 import utils.ItemType;

@@ -6,8 +6,8 @@ import java.awt.*;
 //import java.awt.event.*;
 
 import controller.ControllerSimpleGame;
-import model.Observable;
-import model.Observer;
+import model.observer.Observable;
+import model.observer.Observer;
 
 public class ViewSimpleGame implements Observer{
     private JFrame fenetre;

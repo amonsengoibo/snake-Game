@@ -5,6 +5,7 @@ import utils.ColorSnake;
 import utils.FeaturesSnake;
 import java.util.ArrayList;
 import utils.Position;
+import model.strategy.BehaviourSnake;
 //import java.util.List;
 //import utils.ItemType;
 

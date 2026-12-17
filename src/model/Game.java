@@ -1,5 +1,7 @@
 package model;
 
+import model.observer.Observable;
+import model.observer.Observer;
 import java.util.ArrayList;
 import java.util.List;
 
