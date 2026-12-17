@@ -1,10 +1,9 @@
 package utils;
 
-public class Position implements Comparable<Position>{
+public class Position {
 
 	private int x;
 	private int y;
-	private int cout_distance;
 
 	public Position(int x, int y) {
 		
@@ -12,11 +11,6 @@ public class Position implements Comparable<Position>{
 		this.y = y;
 		
 	}
-	
-	@Override
-    public int compareTo(Position autre) {
-        return Integer.compare(this.cout_distance, autre.cout_distance);
-    }
 	
 	public int getX() {
 		return x;

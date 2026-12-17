@@ -9,7 +9,7 @@ import view.ViewSnakeGame;
 public class ControllerSnakeGame extends AbstractController{
     
     public ControllerSnakeGame(String layoutFileName){
-        this(layoutFileName, "random");
+        this(layoutFileName, "dijkstra");
     }
 
     public ControllerSnakeGame(String layoutFileName, String snakeType){
@@ -21,7 +21,8 @@ public class ControllerSnakeGame extends AbstractController{
             snakeGame.getSizeY(), 
             snakeGame.get_walls(), 
             snakeGame.getStart_snakes(), 
-            snakeGame.getStart_items());
+            snakeGame.getStart_items()
+        );
         ViewCommand vCommands = new ViewCommand(this, game);
         ViewSnakeGame vSnakeGame = new ViewSnakeGame(
             this, 

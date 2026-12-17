@@ -23,6 +23,10 @@ public abstract class Snake {
 	private boolean isInvincible;
 
 	private boolean isSick;
+
+    private int invincibilityTurnsRemaining;
+
+    private int sickTurnsRemaining;
 	
     private BehaviourSnake strategySnake;
 
@@ -65,6 +69,10 @@ public abstract class Snake {
         this.isInvincible = featuresSnake.isInvincible();
 
         this.isSick = featuresSnake.isSick();
+
+        this.invincibilityTurnsRemaining = isInvincible ? 20 : 0;
+
+        this.sickTurnsRemaining = isSick ? 20 : 0;
 
         this.featuresSnake.setPositions(this.positions);
 
@@ -282,6 +290,42 @@ public abstract class Snake {
     }
     public boolean isSick(){
         return this.isSick;
+    }
+
+    public void becomeInvincible(int durationInTurns) {
+        if (durationInTurns <= 0) {
+            throw new IllegalArgumentException("La durée doit être positive");
+        }
+        invincibilityTurnsRemaining = durationInTurns;
+        isInvincible = true;
+        featuresSnake.setInvincible(true);
+    }
+
+    public void becomeSick(int durationInTurns) {
+        if (durationInTurns <= 0) {
+            throw new IllegalArgumentException("La durée doit être positive");
+        }
+        sickTurnsRemaining = durationInTurns;
+        isSick = true;
+        featuresSnake.setSick(true);
+    }
+
+    /** Fait avancer d'un tour les durées des effets déjà actifs. */
+    public void advanceStatusDurations() {
+        if (invincibilityTurnsRemaining > 0) {
+            invincibilityTurnsRemaining--;
+            if (invincibilityTurnsRemaining == 0) {
+                isInvincible = false;
+                featuresSnake.setInvincible(false);
+            }
+        }
+        if (sickTurnsRemaining > 0) {
+            sickTurnsRemaining--;
+            if (sickTurnsRemaining == 0) {
+                isSick = false;
+                featuresSnake.setSick(false);
+            }
+        }
     }
     public String toString(){
 

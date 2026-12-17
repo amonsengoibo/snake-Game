@@ -4,33 +4,27 @@ import utils.Position;
 import utils.FeaturesSnake;
 
 public class DijkstraSnakeFactory implements SnakeFactory {
-    
-    public Snake createSnake(Position pos){
 
-        System.out.println("Création de Snake Random");
-        
-        DijkstraSnake dijkstra = new DijkstraSnake(pos);
-        
-        BehaviourSnake behaviour = new BehaviourDijkstra(dijkstra);
-        
-        dijkstra.setBehaviour(behaviour);
-        
-        return dijkstra;
-        
+    public Snake createSnake(Position pos){
+        return creerSnake(new DijkstraSnake(pos), null);
     }
     
     public Snake createSnake(FeaturesSnake featuresSnake){
-
-        System.out.println("Création de Snake Random");
-        
-        DijkstraSnake dijkstra = new DijkstraSnake(featuresSnake);
-        
-        BehaviourSnake behaviour = new BehaviourDijkstra(dijkstra);
-        
-        dijkstra.setBehaviour(behaviour);
-        
-        return dijkstra;
-        
+        return creerSnake(new DijkstraSnake(featuresSnake), null);
     }
 
+    @Override
+    public Snake createSnake(Position pos, SnakeGame game) {
+        return creerSnake(new DijkstraSnake(pos), game);
+    }
+
+    @Override
+    public Snake createSnake(FeaturesSnake featuresSnake, SnakeGame game) {
+        return creerSnake(new DijkstraSnake(featuresSnake), game);
+    }
+
+    private DijkstraSnake creerSnake(DijkstraSnake snake, SnakeGame game) {
+        snake.setBehaviour(new BehaviourDijkstra(snake, game));
+        return snake;
+    }
 }
