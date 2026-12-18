@@ -11,6 +11,7 @@ public abstract class Game implements Runnable, Observable{
     protected int currentTurn; // qui permettra de compter le nombre de tours courant du jeu.
     private int maxTurn; // dont la valeur est prédéfinie au moment de la création du jeu via le constructeur de Game.
     private volatile boolean isRunning; // qui permet de savoir si le jeu a été mis en pause ou pas.
+    private boolean gameFinished;
     private long speed;
     private List<Observer> observers = new ArrayList<>();
 
@@ -40,6 +41,7 @@ public abstract class Game implements Runnable, Observable{
         
         System.out.println("Iinitialisation du jeu");
         currentTurn = 0;
+        gameFinished = false;
         isRunning = true;
         initializeGame();
         notifyObservers();
@@ -62,16 +64,39 @@ public abstract class Game implements Runnable, Observable{
         jeu.
     */
     public void step(){
+        if (gameFinished) {
+            return ;
+        }
 
         if (maxTurnExceeds() || isGameOver()) {
-            isRunning = false;
-            gameOver();
+            finishGame();
             return ;
+        }
+
+        if (!isStepReady()) {
+            return;
         }
         
         takeTurn();
         currentTurn++;
-        notifyObservers();   
+
+        // Vérifie aussi l'état produit par ce tour : une élimination du dernier
+        // serpent ou l'atteinte de la limite arrête immédiatement la partie.
+        if (maxTurnExceeds() || isGameOver()) {
+            finishGame();
+        } else {
+            notifyObservers();
+        }
+    }
+
+    private void finishGame() {
+        if (gameFinished) {
+            return;
+        }
+        gameFinished = true;
+        isRunning = false;
+        gameOver();
+        notifyObservers();
     }
     /*
         Méthode qui met en pause le jeu en mettant le flag booléen isRunning à false.
@@ -108,10 +133,28 @@ public abstract class Game implements Runnable, Observable{
     public void run(){
         
         System.out.println("Début du jeu :");
-        // !!! A Ajouter isGameOVer() par la suite dans la condition de boucle !!!
         while(isRunning){
+            if (maxTurnExceeds() || isGameOver()) {
+                step();
+                break;
+            }
+
+            try {
+                awaitStepReady();
+            } catch (InterruptedException interrupted) {
+                if (!isRunning) {
+                    break;
+                }
+                continue;
+            }
+            if (!isRunning) {
+                break;
+            }
+
             step();
-            
+            if (!isRunning) {
+                break;
+            }
             try {
                 Thread.sleep(speed);
             }catch(InterruptedException i){
@@ -120,8 +163,17 @@ public abstract class Game implements Runnable, Observable{
                     break;
                 }
             }
-            notifyObservers();
         }
+    }
+
+    /** Permet à certains jeux de refuser un pas manuel tant qu'il manque une action. */
+    protected boolean isStepReady() {
+        return true;
+    }
+
+    /** Point d'attente utilisé uniquement par le thread de jeu automatique. */
+    protected void awaitStepReady() throws InterruptedException {
+        // Par défaut, les jeux n'ont pas besoin d'attendre une action utilisateur.
     }
     
     public void play(){

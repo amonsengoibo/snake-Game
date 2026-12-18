@@ -257,6 +257,16 @@ public class PanelSnakeGame extends JPanel{
 	
 	}
 
+	public void updateBoard(int sizeX, int sizeY, boolean[][] walls) {
+		this.sizeX = sizeX;
+		this.sizeY = sizeY;
+		this.walls = walls;
+	}
+
+	public boolean usesBoard(int sizeX, int sizeY, boolean[][] walls) {
+		return this.sizeX == sizeX && this.sizeY == sizeY && this.walls == walls;
+	}
+
 
 	public int getSizeX() {
 		return sizeX;

@@ -11,7 +11,7 @@ import utils.Position;
 /** Gère la collecte, les effets et l'apparition des items du jeu. */
 public class ItemManager {
 
-    private static final double PROBABILITE_ITEM_SPECIAL = 0.25;
+    private static final double P_ITEM = 0.25;
     private static final int DUREE_EFFET_TOURS = 20;
 
     private final InputMap inputMap;
@@ -36,10 +36,28 @@ public class ItemManager {
                 continue;
             }
 
-            applyEffect(snake, consumedItem.getItemType());
+            ItemType consumedType = consumedItem.getItemType();
+            applyEffect(snake, consumedType);
             items.remove(consumedItem);
-            spawnReplacementItem(snakes, items);
+            if (consumedType == ItemType.APPLE) {
+                maybeSpawnBonus(snakes, items);
+            }
         }
+    }
+
+    /** Replace le dernier item consommé par une pomme sur une case disponible. */
+    public void ensureCollectibleAvailable(List<Snake> snakes, List<FeaturesItem> items) {
+        if (!items.isEmpty()) {
+            return;
+        }
+
+        ArrayList<Position> freePositions = findFreePositions(snakes, items);
+        if (freePositions.isEmpty()) {
+            return;
+        }
+
+        Position position = freePositions.get(ThreadLocalRandom.current().nextInt(freePositions.size()));
+        items.add(new FeaturesItem(position.getX(), position.getY(), ItemType.APPLE));
     }
 
     private FeaturesItem findItemAt(List<FeaturesItem> items, Position position) {
@@ -74,7 +92,24 @@ public class ItemManager {
         }
     }
 
-    private void spawnReplacementItem(List<Snake> snakes, List<FeaturesItem> items) {
+    private void maybeSpawnBonus(List<Snake> snakes, List<FeaturesItem> items) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        if (random.nextDouble() >= P_ITEM) {
+            return;
+        }
+
+        ArrayList<Position> freePositions = findFreePositions(snakes, items);
+
+        if (freePositions.isEmpty()) {
+            return;
+        }
+
+        Position position = freePositions.get(random.nextInt(freePositions.size()));
+        ItemType bonus = chooseSpecialItem(random);
+        items.add(new FeaturesItem(position.getX(), position.getY(), bonus));
+    }
+
+    private ArrayList<Position> findFreePositions(List<Snake> snakes, List<FeaturesItem> items) {
         ArrayList<Position> freePositions = new ArrayList<>();
         boolean[][] walls = inputMap.get_walls();
 
@@ -86,17 +121,7 @@ public class ItemManager {
                 }
             }
         }
-
-        if (freePositions.isEmpty()) {
-            return;
-        }
-
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        Position position = freePositions.get(random.nextInt(freePositions.size()));
-        ItemType type = random.nextDouble() < PROBABILITE_ITEM_SPECIAL
-                ? chooseSpecialItem(random)
-                : ItemType.APPLE;
-        items.add(new FeaturesItem(position.getX(), position.getY(), type));
+        return freePositions;
     }
 
     private boolean occupiedBySnake(List<Snake> snakes, int x, int y) {

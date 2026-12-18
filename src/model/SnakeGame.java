@@ -3,8 +3,10 @@ package model;
 import java.util.ArrayList;
 import model.factory.FactoryProvider;
 import model.factory.SnakeFactory;
+import model.strategy.KeyboardActionBuffer;
 import utils.FeaturesItem;
 import utils.FeaturesSnake;
+import utils.AgentAction;
 
 public class SnakeGame extends Game{    
     
@@ -15,6 +17,7 @@ public class SnakeGame extends Game{
     private ArrayList<FeaturesItem> featuresItems;
     private ArrayList<Snake> snakes;
     private final String snakeType;
+    private final KeyboardActionBuffer keyboardActionBuffer = new KeyboardActionBuffer();
 
     public SnakeGame(int maxTurn, String layoutFileName){
         this(maxTurn, layoutFileName, "random");
@@ -35,11 +38,15 @@ public class SnakeGame extends Game{
     public void reinitialize(){
 
         String fileName = inputMap.getFilename();
-        this.inputMap = new InputMap(fileName);
+        changeLayout(fileName);
+    }
+
+    /** Charge un autre layout et démarre une nouvelle partie dessus. */
+    public void changeLayout(String layoutFileName) {
+        this.inputMap = new InputMap(layoutFileName);
         this.itemManager = new ItemManager(this.inputMap);
         snakes.clear();
         init();
-
     }
     public void addSnake(String typeSnake, FeaturesSnake featuresSnake){
         SnakeFactory snakeFactory = FactoryProvider.getFactory(typeSnake);
@@ -48,6 +55,7 @@ public class SnakeGame extends Game{
 
     public void  initializeGame(){
         
+        keyboardActionBuffer.clear();
         Snake.setDimensionGrille(this.inputMap.getSizeX(), this.inputMap.getSizeY());
         this.featuresItems = inputMap.getStart_items() ;
         this.featuresSnakes = inputMap.getStart_snakes();        
@@ -85,6 +93,7 @@ public class SnakeGame extends Game{
         supprimerSerpentsElimines(
             collisionResolver.findEliminatedSnakes(snakes, inputMap.get_walls())
         );
+        itemManager.ensureCollectibleAvailable(snakes, featuresItems);
         synchroniserSerpentsAffiches();
         notifyObservers();
     }
@@ -142,5 +151,29 @@ public class SnakeGame extends Game{
 
     public ArrayList<FeaturesItem> getFeatures_items(){
         return featuresItems;
+    }
+
+    public KeyboardActionBuffer getKeyboardActionBuffer() {
+        return keyboardActionBuffer;
+    }
+
+    @Override
+    protected boolean isStepReady() {
+        return !isKeyboardControlled() || keyboardActionBuffer.hasPendingAction();
+    }
+
+    @Override
+    protected void awaitStepReady() throws InterruptedException {
+        if (isKeyboardControlled()) {
+            keyboardActionBuffer.awaitAction();
+        }
+    }
+
+    public boolean submitKeyboardAction(AgentAction action) {
+        return isKeyboardControlled() && keyboardActionBuffer.submit(action);
+    }
+
+    private boolean isKeyboardControlled() {
+        return "keyboard".equals(snakeType) || "human".equals(snakeType);
     }
 }

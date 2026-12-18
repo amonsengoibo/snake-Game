@@ -52,11 +52,12 @@ qui est de plus grande taille fait disparaître l’autre.
 8. En cas de collision entre deux snakes de même taille, les deux snakes sont simultanément
 éliminés.
 9. Si la tête d’un agent snake se retrouve sur une pomme, son corps grandit d’une unité.
-10. A chaque fois qu’un item est mangé par un agent, un nouvel item apparaît sur une case
-libre : il s’agit d’un item spécial dans 25 % des cas, et d’une pomme dans les 75 % restants.
+10. A chaque fois qu’une pomme est mangée par un agent, il y a une probabilité pitem qu’un
+objet bonus apparaisse de façon aléatoire sur le plateau à une position libre. Dans cette
+implémentation, pitem vaut 25 %.
 11. Un agent snake peut obtenir cet objet bonus en se déplaçant dessus. Il y a trois objets bonus
 différents :
     * **a.** la balle jaune, rendant le snake malade pendant 20 tours de jeu. Lorsque le snake est malade, il ne peut plus manger de pommes ni d’items. Dans ce cas, s’il passe sur une pomme, celle-ci reste sur place.
-    *  **b.** la balle violette, rendant le snake invincible pendant 20 tours de jeu. Lorsque le snake est invincible, il ne peut pas être mangé par un autre snake. De plus il n’est pas éliminé s’il rencontre un mur et peut traverser ce mur. En cas de collision avec un snake non invincible, le snake invincible survit et l’autre est éliminé.
+    *  **b.** la balle violette, rendant le snake invincible pendant 20 tours de jeu. Lorsque le snake est invincible, il ne peut pas être mangé par un autre snake. De plus il n’est pas éliminé s’il rencontre un mur et peut traverser ce mur.
     *  **c.** la boîte mystère, qui fait un effet aléatoire, correspondant à l’effet de la balle jaune ou de la balle violette.
 12. Le jeu s’arrête si tous les agents snake sont éliminés du plateau

@@ -41,11 +41,11 @@ Les coordonnées de la tête utilisent `Math.floorMod`. Quand elle quitte un bor
 
 ### Items, effets et collisions
 
-Après le déplacement, `SnakeGame.takeTurn()` délègue à `ItemManager` le traitement des items sous les têtes. Un serpent malade n'en consomme aucun, laissant l'item sur le plateau. Une pomme fait grandir le serpent via `Snake.eat()`. La balle jaune active la maladie, la balle violette active l'invincibilité, et la boîte mystère choisit l'un de ces deux effets au hasard. Chaque effet dure 20 tours. Après chaque item consommé, `ItemManager` crée un item sur une case libre : 25 % de chance d'un item spécial, sinon une pomme. Les trois types spéciaux ont la même probabilité d'être choisis.
+Après le déplacement, `SnakeGame.takeTurn()` délègue à `ItemManager` le traitement des items sous les têtes. Un serpent malade n'en consomme aucun, laissant l'item sur le plateau. Une pomme fait grandir le serpent via `Snake.eat()`. La balle jaune active la maladie, la balle violette active l'invincibilité, et la boîte mystère choisit l'un de ces deux effets au hasard. Chaque effet dure 20 tours. Après chaque pomme consommée, `ItemManager` tire au sort si un bonus apparaît sur une case libre ; `pitem` vaut 25 % dans cette implémentation. Consommer un item spécial ne déclenche pas l'apparition d'un autre. Les trois types spéciaux ont la même probabilité d'être choisis lorsque le tirage réussit. En complément, si aucun item ne reste après le traitement du tour et des collisions, une pomme est créée sur une case libre afin que les serpents aient toujours quelque chose à récolter.
 
 Les états et durées sont portés par `Snake` et synchronisés dans `FeaturesSnake`, dont les booléens sont déjà utilisés par la vue pour afficher les effets. Le décompte diminue au début des tours ; un effet ramassé pendant un tour reste donc actif pour la résolution des collisions de ce tour et pour les tours suivants jusqu'à son expiration.
 
-Après les déplacements et la collecte des items, `CollisionResolver` détermine les éliminations. Un serpent normal est éliminé s'il touche un mur ou son propre corps. Entre deux serpents non invincibles, le plus grand survit et élimine le plus petit ; deux serpents de même taille sont éliminés simultanément. Pour rendre l'immunité concrète et éviter deux serpents superposés, lorsqu'un serpent invincible entre en collision avec un serpent non invincible, l'invincible survit et l'autre est éliminé. Deux serpents invincibles survivent à leur collision. L'invincibilité protège des murs et des autres serpents, mais pas de l'auto-collision.
+Après les déplacements et la collecte des items, `CollisionResolver` détermine les éliminations. Un serpent normal est éliminé s'il touche un mur ou son propre corps. Entre deux serpents, la règle de taille détermine lequel est éliminé (ou élimine les deux en cas d'égalité) ; l'invincibilité annule uniquement l'élimination du serpent protégé. Ainsi, si le plus petit est invincible, le plus grand n'est pas éliminé et les deux restent à leurs positions après déplacement. Le PDF ne précise pas de règle de rebond ou de séparation pour ce cas de chevauchement. L'invincibilité permet aussi de traverser les murs, mais ne protège pas de l'auto-collision.
 
 `CollisionResolver` renvoie un masque d'élimination aligné sur la liste des serpents. `SnakeGame` retire ensuite les serpents et leurs fiches d'affichage en ordre inverse pour conserver l'alignement des indices. La partie se termine quand la liste est vide. Les positions des têtes sont comparées par coordonnées, pas par identité d'objets `Position`.
 
@@ -127,26 +127,30 @@ Les chemins d'images, d'icônes et de layout du projet sont relatifs au dossier 
 
 ## Fonctionnalités déjà réalisées
 
+- En mode `keyboard`, un tour nécessite une action utilisateur : `Step` sans action est ignoré et `Play` attend dans le thread du jeu. `Pause` interrompt cette attente ; les autres stratégies conservent leur cadence habituelle.
+- `Game.step()` vérifie les conditions de fin avant et après chaque tour. Dès que tous les serpents sont éliminés ou que le nombre maximal de tours est atteint, le jeu arrête son exécution et appelle `gameOver()` une seule fois. La vérification après le tour couvre aussi les pas manuels ; la vérification avant le tour couvre une partie déjà terminée ou une limite atteinte avant le prochain pas.
 - Chargement d'un plateau depuis un fichier de layout, avec murs, positions de départ des serpents et items initiaux.
 - Interface Swing organisée selon MVC, commandes play/pause/step/restart et suivi des changements avec Observer.
 - Déplacements Random, Sequence et Dijkstra ; déplacement torique et suivi du corps ; interdiction du demi-tour pour un serpent avec un corps.
 - Croissance après consommation d'une pomme.
-- Items spéciaux : maladie et invincibilité pendant 20 tours, boîte mystère avec l'un de ces deux effets au hasard, et apparition d'un nouvel item après chaque item consommé (25 % spécial, 75 % pomme).
+- Items spéciaux : maladie et invincibilité pendant 20 tours, boîte mystère avec l'un de ces deux effets au hasard, et apparition d'un bonus sur une case libre après une pomme consommée avec `pitem = 25 %`.
 - Élimination par mur, auto-collision et collision avec un autre serpent ; arbitrage par taille, égalité et invincibilité ; fin de partie quand tous les serpents sont éliminés.
 - Patterns Strategy, Factory, Observer et State, avec leurs composants rangés dans les sous-paquets dédiés.
 - Réinitialisation du jeu et limite maximale de tours.
 
 ## Fonctionnalités restant à faire ou limites connues
 
-- Ajouter des tests automatisés pour les déplacements, les collisions, les effets de 20 tours, l'apparition aléatoire des items et la réinitialisation. `TestMouvementSnake` est une démonstration Swing, pas une suite de tests automatisés.
+- Ajouter des fichiers de test manuels pour les déplacements, les collisions, les effets de 20 tours, l'apparition aléatoire des items et la réinitialisation. `TestMouvementSnake` est une démonstration Swing, pas une suite de tests automatisés.
 - Améliorer Dijkstra pour planifier en tenant compte du corps du serpent et des autres serpents ; actuellement, ces collisions sont traitées après le déplacement.
-- Ajouter un serpent contrôlé directement par un joueur si le projet le demande ; les comportements disponibles sont actuellement des stratégies automatiques.
-- Ajouter le score, les niveaux ou d'autres modes uniquement si ces extensions sont retenues pour les séances suivantes.
+- Ajouter le mode choisi pour le TP 5 : choisir le layout avec une liste déroulante et contrôler un serpent au clavier. Ces fonctions sont détaillées dans la to-do list en fin de document.
+- Le score, les vies, les niveaux et les nouveaux types d'items restent des extensions possibles, mais ne font pas partie des deux choix retenus pour le TP 5.
 - Améliorer l'extensibilité des factories et des effets d'items : `FactoryProvider` et `ItemManager` utilisent encore des `switch` à mettre à jour lorsqu'on ajoute un type.
 
 ## Évolutions après la séance 3
 
 Les règles de collisions, éliminations, effets spéciaux et fin de partie des séances suivantes ont été ajoutées à la demande de l'utilisateur. Elles dépassent le périmètre initial de la séance 3, mais suivent les règles actualisées dans `README.md`.
+
+Pour le TP 5, l'utilisateur a retenu deux extensions : le choix du layout depuis une liste déroulante et le contrôle au clavier d'un serpent. Les exemples du sujet concernant le score, les vies ou les niveaux ne sont pas retenus pour le moment.
 
 La limite de tours générique a été ajustée pour arrêter le jeu après exactement `maxTurn` tours : le test utilise `currentTurn >= maxTurn`, car `currentTurn` compte les tours déjà joués.
 
@@ -183,10 +187,15 @@ Les attributions ci-dessous sont établies d'après l'historique de nos échange
 - [x] Création de ce document d'explication et de suivi.
 - [x] Déplacement des composants Strategy, Factory, Observer et State dans leurs sous-paquets dédiés, avec mise à jour des déclarations et imports.
 - [x] Extraction de la gestion des items dans `ItemManager` et de la détection des éliminations dans `CollisionResolver`, en gardant `SnakeGame` comme orchestrateur.
+- [x] Arrêt immédiat de la partie après un tour qui satisfait une condition de fin, avec un seul appel à `gameOver()` jusqu'à la prochaine initialisation.
+- [x] Réapparition garantie d'une pomme lorsque le plateau ne contient plus aucun item, en choisissant une case libre après le déplacement et la résolution des éliminations.
+- [x] Ajout de `KeyboardSnake`, de sa factory et de `BehaviourKeyboard`, avec transmission des actions par `KeyboardActionBuffer` sans dépendance Swing dans le modèle.
+- [x] Liaison des flèches et de WASD dans les fenêtres de jeu et de commande, ainsi que du lanceur manuel `test.TestKeyboardSnake` sur `aloneNoWall.lay`.
+- [x] En mode clavier uniquement, empêcher le compteur et les autres agents d'avancer sans action du joueur ; l'attente de `Play` est interruptible par `Pause`.
 
 ### Étapes ultérieures du sujet, hors séance 3
 
-- [x] À la demande de l'utilisateur : règles de collision avec murs, auto-collision et autres serpents ; effets de maladie et d'invincibilité ; boîte mystère ; apparition d'un nouvel item après collecte ; fin de partie si tous les serpents sont éliminés.
+- [x] À la demande de l'utilisateur : règles de collision avec murs, auto-collision et autres serpents ; effets de maladie et d'invincibilité ; boîte mystère ; apparition probabiliste d'un bonus après consommation d'une pomme ; fin de partie si tous les serpents sont éliminés.
 - [ ] Selon les choix du projet en séance 5 : stratégies plus avancées, mode interactif, score, niveaux ou autres extensions.
 
 ## Points faibles
@@ -225,3 +234,23 @@ Les sous-classes actuelles n'ont pas de contrat spécialisé qui semble contredi
 
 5. **Inversion des dépendances — amélioration restante**
 Injecter une factory dans `SnakeGame` au lieu d'appeler directement le `FactoryProvider` statique. Si la logique de carte évolue, `ItemManager` pourrait aussi recevoir une abstraction de plateau plutôt que l'`InputMap` concret.
+
+## To-do list pour la suite
+
+### TP 5 — fonctionnalités choisies
+
+- [x] Ajouter dans l'interface Snake une liste déroulante avec les layouts disponibles ; le layout initial est présélectionné.
+- [x] Relier le choix du layout au contrôleur et au modèle ; le changement arrête la partie en cours, réinitialise le jeu et redimensionne/rafraîchit la vue avec le nouveau plateau.
+- [x] Ajouter `BehaviourKeyboard`, compatible avec `BehaviourSnake` et Strategy ; il consomme les actions transmises par un tampon sans dépendance Swing.
+- [x] Relier les flèches et WASD au comportement via les vues et le contrôleur, sans placer de logique Swing dans le modèle.
+- [x] Le tampon n'accepte qu'une action en attente à la fois ; `BehaviourKeyboard` ne déplace le serpent qu'une fois par tour et valide la direction avec `Snake.isLegalMove()`.
+- [ ] Vérifier le redémarrage avec le layout sélectionné et les déplacements au clavier pendant les modes pas-à-pas et automatique.
+
+Le lanceur manuel `test.TestKeyboardSnake` utilise `../layouts/aloneNoWall.lay` et le type `keyboard`. Depuis `src`, lancer `java -cp ../bin test.TestKeyboardSnake` après compilation. Il affiche un parcours manuel couvrant le changement de layout, les déplacements avec `Step` et `Play`, puis le redémarrage sur le layout choisi. Les flèches ou WASD déposent une action ; `Step` ne passe pas le tour sans action, et `Play` attend une action dans le thread du jeu avant de faire avancer un tour. `Pause` interrompt cette attente. Une direction opposée au dernier déplacement d'un serpent avec un corps est rejetée par `Snake.isLegalMove()`.
+
+### Vérifications et améliorations ultérieures
+
+- [ ] Ajouter des fichiers de test manuels pour les règles des séances 3 et 4, la réinitialisation, le choix du layout et le contrôle clavier.
+- [ ] Améliorer éventuellement Dijkstra pour éviter le corps du serpent et les autres serpents pendant la planification.
+- [ ] Reprendre les améliorations SOLID listées plus haut si l'ajout de comportements ou d'items rend les `switch` difficiles à maintenir.
+- [ ] N'ajouter score, vies, niveaux ou nouveaux items que si ces extensions sont choisies ultérieurement.

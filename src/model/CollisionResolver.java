@@ -78,27 +78,17 @@ public class CollisionResolver {
         Snake first = snakes.get(firstIndex);
         Snake second = snakes.get(secondIndex);
 
-        if (first.isInvincible() && second.isInvincible()) {
-            return;
-        }
-        if (first.isInvincible()) {
-            eliminated[secondIndex] = true;
-            return;
-        }
-        if (second.isInvincible()) {
-            eliminated[firstIndex] = true;
-            return;
-        }
-
+        // La taille décide de la victime ; l'invincibilité protège seulement
+        // cette victime et ne transforme pas le serpent protégé en vainqueur.
         int firstSize = first.getPositions().size();
         int secondSize = second.getPositions().size();
         if (firstSize > secondSize) {
-            eliminated[secondIndex] = true;
+            eliminated[secondIndex] = !second.isInvincible();
         } else if (secondSize > firstSize) {
-            eliminated[firstIndex] = true;
+            eliminated[firstIndex] = !first.isInvincible();
         } else {
-            eliminated[firstIndex] = true;
-            eliminated[secondIndex] = true;
+            eliminated[firstIndex] = !first.isInvincible();
+            eliminated[secondIndex] = !second.isInvincible();
         }
     }
 }
